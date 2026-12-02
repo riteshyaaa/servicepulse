@@ -1,0 +1,32 @@
+{
+  "name": "servicepulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A data-aware service operations dashboard",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "concurrently --kill-others -n api,web -c cyan,magenta \"node --watch server/index.js\" \"vite --config client/vite.config.ts\"",
+    "test": "node --test server/tests/*.test.js",
+    "build": "tsc --noEmit && vite build --config client/vite.config.ts",
+    "serve": "node server/index.js",
+    "verify:data": "node scripts/verify-data.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "lucide-react": "0.468.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "recharts": "3.1.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.3.0",
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.9",
+    "concurrently": "9.2.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.2",
+    "vite": "7.3.8"
+  }
+}
