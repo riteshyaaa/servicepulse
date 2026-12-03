@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: servicepulse-api
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm run serve
+    healthCheckPath: /api/health
