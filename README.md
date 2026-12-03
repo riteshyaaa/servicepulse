@@ -1,6 +1,6 @@
 # ServicePulse
 
-A service operations dashboard for reviewing historical usage, error rates, latency, and spend.
+A full-stack operations dashboard for a ten-minute morning review. ServicePulse turns a 30-day service-usage file into weighted KPIs, transparent costs, weekly deterioration warnings, and service-level investigations. This is a historical dataset viewer, not live production monitoring.
 
 ## Features
 
