@@ -66,6 +66,8 @@ package-lock.json
 tsconfig.json
 .gitignore
 README.md
+render.yaml
+vercel.json
 ```
 
 Keeping the domain logic in one reusable module makes the cleaning decisions easy to inspect and test. The server loads/cleans once, then derives each filtered response from retained records. Route handlers only validate input and call that module. Requests are debounced and superseded requests are aborted so stale responses cannot replace a newer filter selection.
@@ -162,16 +164,21 @@ Invalid or repeated parameters, unknown keys/services, invalid dates, reversed r
 
 Unknown API endpoints return JSON **404**; unexpected server errors return JSON **500**. Empty valid selections return **200** with an empty service list, null undefined metrics and explicit coverage. There is no pagination because this source is small.
 
+## Deployment
+
+The repository includes a Render Blueprint for the Express API and a Vercel rewrite for the Vite frontend. Create a Render service from `render.yaml`; it installs dependencies with `npm ci`, starts with `npm run serve`, and checks `/api/health`. The backend listens on Render's `PORT` and `0.0.0.0`.
+
+Import the repository into Vercel from the repository root. Use `npm ci` as the install command, `npm run build` as the build command, and `dist` as the output directory. After Render creates the API, replace `YOUR-RENDER-SERVICE` in `vercel.json` with the assigned `onrender.com` hostname, then push the change and redeploy Vercel. The rewrite keeps browser API calls on the Vercel origin.
+
+The GitHub repository includes `data/service-usage.json`. Its redistribution license was not supplied, so confirm permission before making the repository public.
+
 ## Verification
 
-- **19 automated tests passed**, covering all required cleaning cases, weighted calculations, filters, dynamic warnings, coverage eligibility, empty/zero traffic, conflicting observations, real-source totals and HTTP responses.
-- **TypeScript check and production build passed.** Recharts is split into its own bundle.
-- **Independent reconciliation passed for six running-API scopes:** full source, search service, a date range, region search, combined service/dates, and an empty search. This script does not import application cleaning or aggregation functions.
-- **npm audit reported zero vulnerabilities** after dependency updates.
-- **29 Chromium browser checks passed**, including filters, sorting, keyboard selection, all chart modes, daily values, missing latency, quality disclosure, and desktop/tablet/mobile layout checks (1440/768/390 px). No console errors were observed in that interaction pass.
-- **Four controlled browser fault checks passed:** a simulated API error displays its message, Retry recovers real data for the same scope, a pending request displays the loading skeleton, and completion restores the full-scope values. Simulated failures were confined to the QA browser session, not application code or source data.
-- **Fresh installation verified:** a separate clean copy using the lockfile completed `npm ci`, all 19 tests, and the production build successfully.
-- **Final visual pass:** inspected desktop and mobile screenshots, improved the mobile alert layout, and confirmed no document overflow at 320/390/768/1440 px. The compiled application served by Express returned HTTP 200, displayed the expected KPIs and chart, and produced no observed browser console errors.
+- **19 automated tests passed** in the current review, covering data cleaning, weighted calculations, filtering, dynamic warnings, coverage, empty values, source totals, and HTTP responses.
+- **TypeScript check passed.** `npm run build` could not complete in the current Windows workspace because Application Control blocked Rollup's native addon. The Vite production build therefore remains unverified in this review environment.
+- **Independent source-to-API reconciliation passed for six scopes:** full source, service, date range, region search, combined service/date filters, and an empty search.
+- **`npm audit` reported zero vulnerabilities**, and all declared top-level dependencies resolved with `npm ls --depth=0`.
+- **Browser checks passed against the existing `dist` bundle served by Express:** expected KPIs and alert, service and search filters, empty and reset states, chart selection, daily values, data-quality disclosure, error and retry states, and 320/390/768/1440 px layouts. The visible service table scrolls inside its panel on narrow screens; the document itself did not overflow at those sizes. No browser console errors were observed.
 
 ## Assumptions and limitations
 
@@ -179,26 +186,12 @@ Unknown API endpoints return JSON **404**; unexpected server errors return JSON 
 - The eight expected service identities are a deliberate source contract. All are expected on every day within the selected range; outages, intentional shutdowns, and missing collection cannot be distinguished from this file alone.
 - A negative billing amount may be a legitimate credit, but no billing authority is present to verify it. Known spend is therefore incomplete operational spend, not a reconciled invoice.
 - Six-of-seven coverage can miss a bad unobserved day. Service-day coverage also cannot prove regional completeness.
-- Data is loaded in memory at startup. There is no live ingestion, persistence layer, authentication, or deployment automation. The defaults bind both servers to loopback.
+- Data is loaded in memory at startup. There is no live ingestion, persistence layer, or authentication. The Express API binds to `0.0.0.0` and uses `PORT` (default `3001`); the local Vite development server binds to loopback.
 - Currency assumes USD and rounds each record to cents. Extremely large datasets would require stronger aggregate precision checks and a different storage/query strategy.
 - Browser spot checks supplement the automated backend suite; they are not a committed cross-browser regression suite.
 
 **Next improvement:** agree on a versioned data contract with authoritative service IDs, expected service/region/day coverage, and explicit billing transaction types. That would let us resolve the October 19 identity and distinguish valid credits from invalid costs without guessing.
 
-## GitHub submission
+## Repository
 
-The source dataset is included locally for this assignment. Its redistribution license was not supplied: verify that the assignment permits public redistribution before publishing it. No employer code, credentials, environment files, or personal configuration is included. `.gitignore` excludes dependencies, build output, local verification artifacts, logs and environment files. No repository has been published.
-
-After reviewing the files and confirming dataset redistribution permission, create an empty GitHub repository and run:
-
-```sh
-git init
-git add .
-git diff --cached --stat
-git commit -m "Build ServicePulse operations dashboard"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/servicepulse.git
-git push -u origin main
-```
-
-Review the staged files before committing. The lockfile and permitted assignment dataset should be included; `node_modules/`, `dist/`, `.verification/` and secrets should not be. A fresh clone needs only `npm install` followed by `npm start`.
+The project is in the GitHub repository configured as `origin`, on branch `main`. `.gitignore` excludes dependencies, build output, local verification artifacts, logs, and environment files. No credentials or environment files are required by the application. Confirm the dataset's redistribution permission before making the repository public. A fresh clone needs `npm install` followed by `npm start`.
