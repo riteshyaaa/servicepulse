@@ -4,10 +4,12 @@ A full-stack operations dashboard for a ten-minute morning review. ServicePulse 
 
 ## Features
 
-- Weighted request and error metrics with known spend.
-- Filters by service, date range, and service or region search.
-- Weekly error and latency warnings.
-- Trend charts, sortable service summaries, and data quality details.
+- Three calculated KPIs: total requests, weighted error rate, and known operational spend.
+- Filter by service, inclusive date range, or case-insensitive service/region search; reset restores the dataset's actual date range.
+- Weekly error and latency warnings show previous and current values, suggest investigations, and link directly to the affected service.
+- Trend charts show daily requests, error rate, and spend, with latency available for a single-service selection. A daily-values disclosure provides a table alternative.
+- Sortable service summaries support keyboard-accessible service selection and show observed service-day coverage and missing values.
+- Data quality details explain source issues and the calculations used. Responsive layouts include loading, retry, empty, and invalid-date states.
 
 ## Tech stack
 
